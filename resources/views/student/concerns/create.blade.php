@@ -1,8 +1,11 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Report a Concern</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'Report a Concern', 'activePage' => 'concerns'])
 
+@section('widgets')
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
             <form method="POST" action="{{ route('student.concerns.store') }}" class="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -42,4 +45,4 @@
             </form>
         </div>
     </div>
-</x-app-layout>
+@endsection

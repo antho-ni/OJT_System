@@ -1,8 +1,14 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Browse OJT Sites</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'Browse OJT Sites', 'activePage' => 'sites'])
 
+@section('widgets')
+    <x-student.widgets.getting-started-checklist :completedSteps="$completedSteps ?? []" />
+    <x-student.widgets.requirements-progress :submittedCount="0" :totalRequirements="6" />
+    <x-student.widgets.application-status :application="$latestApplication ?? null" />
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Filters -->
@@ -101,5 +107,4 @@
             @endif
         </div>
     </div>
-</x-app-layout>
-
+@endsection

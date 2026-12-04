@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\Announcement;
 use App\Models\Batch;
 use App\Models\Site;
 use Illuminate\Http\Request;
@@ -13,12 +14,28 @@ class ApplicationController extends Controller
 {
     public function index()
     {
+        $studentId = Auth::id();
+
         $applications = Application::with(['site', 'batch'])
-            ->where('student_id', Auth::id())
+            ->where('student_id', $studentId)
             ->latest()
             ->paginate(25);
 
-        return view('student.applications.index', compact('applications'));
+        $latestApplication = $applications->first();
+        $announcements = Announcement::where(function ($q) {
+            $q->where('target_audience', 'all')
+              ->orWhere(function ($q2) {
+                  $q2->where('target_audience', 'course')
+                     ->where('course_id', Auth::user()->course);
+              });
+        })->where(function ($q) {
+            $q->whereNull('expires_at')
+              ->orWhere('expires_at', '>', now());
+        })->latest()->limit(5)->get();
+
+        return view('student.applications.index', compact(
+            'applications', 'latestApplication', 'announcements'
+        ));
     }
 
     public function store(Request $request)

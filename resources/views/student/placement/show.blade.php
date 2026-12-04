@@ -1,8 +1,21 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">My Placement</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'My Placement', 'activePage' => 'placement'])
 
+@section('widgets')
+    @if ($placement ?? null)
+        <x-student.widgets.hours-progress :placement="$placement" :totalHours="$totalHours ?? 0" />
+        <x-student.widgets.log-today />
+        <x-student.widgets.this-week :hoursThisWeek="$hoursThisWeek ?? 0" />
+        <x-student.widgets.reminders :hasLogYesterday="$hasLogYesterday ?? false" :dtrUploadedThisWeek="$dtrUploadedThisWeek ?? false" />
+    @else
+        <x-student.widgets.getting-started-checklist :completedSteps="$completedSteps ?? []" />
+        <x-student.widgets.requirements-progress :submittedCount="0" :totalRequirements="6" />
+        <x-student.widgets.application-status :application="$latestApplication ?? null" />
+    @endif
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -54,4 +67,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+@endsection

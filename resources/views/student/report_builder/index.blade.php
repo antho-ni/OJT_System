@@ -1,8 +1,21 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Report Builder</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'Report Builder', 'activePage' => 'report_builder'])
 
+@section('widgets')
+    @if ($placement ?? null)
+        <x-student.widgets.hours-progress :placement="$placement" :totalHours="$totalHours ?? 0" />
+        <x-student.widgets.log-today />
+        <x-student.widgets.this-week :hoursThisWeek="$hoursThisWeek ?? 0" />
+        <x-student.widgets.reminders :hasLogYesterday="$hasLogYesterday ?? false" :dtrUploadedThisWeek="$dtrUploadedThisWeek ?? false" />
+    @else
+        <x-student.widgets.getting-started-checklist :completedSteps="$completedSteps ?? []" />
+        <x-student.widgets.requirements-progress :submittedCount="0" :totalRequirements="6" />
+        <x-student.widgets.application-status :application="$latestApplication ?? null" />
+    @endif
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -23,7 +36,7 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-[#004d26]">Hours Logged</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $totalHours }} hrs</dd>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $totalHours ?? 0 }} hrs</dd>
                         </div>
                     </div>
 
@@ -37,7 +50,7 @@
                         <div>
                             <x-input-label for="tasks" :value="__('Tasks Performed')" />
                             <textarea id="tasks" class="block mt-1 w-full" name="tasks" rows="4" placeholder="Summarize the tasks you performed during OJT...">{{ old('tasks') }}</textarea>
-                            <p class="mt-1 text-xs text-gray-500">Auto-suggested from your logs: {{ implode(', ', array_keys($taskCategories)) }}</p>
+                            <p class="mt-1 text-xs text-gray-500">Auto-suggested from your logs: {{ implode(', ', array_keys($taskCategories ?? [])) }}</p>
                             <x-input-error :messages="$errors->get('tasks')" class="mt-2" />
                         </div>
 
@@ -125,4 +138,4 @@
             @endif
         </div>
     </div>
-</x-app-layout>
+@endsection

@@ -1,8 +1,11 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $site->company_name }}</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'Site Details', 'activePage' => 'sites'])
 
+@section('widgets')
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
@@ -69,5 +72,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
-
+@endsection

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Concern;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +16,34 @@ class ConcernsController extends Controller
             ->latest()
             ->paginate(25);
 
-        return view('student.concerns.index', compact('concerns'));
+        $announcements = Announcement::where(function ($q) {
+            $q->where('target_audience', 'all')
+              ->orWhere(function ($q2) {
+                  $q2->where('target_audience', 'course')
+                     ->where('course_id', Auth::user()->course);
+              });
+        })->where(function ($q) {
+            $q->whereNull('expires_at')
+              ->orWhere('expires_at', '>', now());
+        })->latest()->limit(5)->get();
+
+        return view('student.concerns.index', compact('concerns', 'announcements'));
     }
 
     public function create()
     {
-        return view('student.concerns.create');
+        $announcements = Announcement::where(function ($q) {
+            $q->where('target_audience', 'all')
+              ->orWhere(function ($q2) {
+                  $q2->where('target_audience', 'course')
+                     ->where('course_id', Auth::user()->course);
+              });
+        })->where(function ($q) {
+            $q->whereNull('expires_at')
+              ->orWhere('expires_at', '>', now());
+        })->latest()->limit(5)->get();
+
+        return view('student.concerns.create', compact('announcements'));
     }
 
     public function store(Request $request)
@@ -48,6 +71,18 @@ class ConcernsController extends Controller
         if ($concern->student_id !== Auth::id()) {
             abort(403);
         }
-        return view('student.concerns.show', compact('concern'));
+
+        $announcements = Announcement::where(function ($q) {
+            $q->where('target_audience', 'all')
+              ->orWhere(function ($q2) {
+                  $q2->where('target_audience', 'course')
+                     ->where('course_id', Auth::user()->course);
+              });
+        })->where(function ($q) {
+            $q->whereNull('expires_at')
+              ->orWhere('expires_at', '>', now());
+        })->latest()->limit(5)->get();
+
+        return view('student.concerns.show', compact('concern', 'announcements'));
     }
 }

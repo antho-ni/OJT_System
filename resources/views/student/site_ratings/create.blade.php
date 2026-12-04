@@ -1,8 +1,11 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Rate Your OJT Site</h2>
-    </x-slot>
+@extends('layouts.student', ['title' => 'Rate Your OJT Site', 'activePage' => 'sites'])
 
+@section('widgets')
+    <x-student.widgets.upcoming-deadlines :announcements="$announcements ?? collect()" />
+    <x-student.widgets.contact-cdc />
+@endsection
+
+@section('content')
     <div class="py-12">
         <div class="max-w-md mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -64,4 +67,4 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+@endsection
